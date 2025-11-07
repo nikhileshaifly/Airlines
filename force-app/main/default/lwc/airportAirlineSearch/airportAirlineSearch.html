@@ -1,0 +1,75 @@
+<template>
+    <lightning-card title="Airport & Airline Finder" icon-name="utility:search">
+        <div class="slds-m-around_medium">
+
+            <!-- 🔹 Search box for Airport -->
+            <lightning-input
+                label="Search Airport (Enter IATA Code, e.g., DEL)"
+                value={searchKey}
+                onchange={handleSearchChange}
+                placeholder="Type IATA code..."
+            ></lightning-input>
+
+            <!-- 🔹 Dropdown suggestions -->
+            <template if:true={airports.length}>
+                <ul class="dropdown">
+                    <template for:each={airports} for:item="airport">
+                        <li key={airport.iata} data-iata={airport.iata} onclick={handleAirportSelect}>
+                            {airport.name} ({airport.iata}) - {airport.city}
+                        </li>
+                    </template>
+                </ul>
+            </template>
+
+            <!-- 🔹 Selected airport info -->
+            <template if:true={selectedAirport}>
+                <p class="slds-m-top_medium">
+                    <strong>Selected Airport:</strong> {selectedAirport.name}
+                </p>
+            </template>
+
+            <!-- 🔹 Airline table controls -->
+            <template if:true={airlines.length}>
+                <div class="slds-m-top_medium slds-grid slds-wrap slds-grid_vertical-align-center">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="search"
+                            label="Search Airline"
+                            value={airlineSearch}
+                            onchange={handleAirlineSearch}
+                            placeholder="Type airline name..."
+                        ></lightning-input>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2 slds-p-left_small">
+                        <lightning-combobox
+                            label="Filter by Country"
+                            value={selectedCountry}
+                            options={countryOptions}
+                            onchange={handleCountryFilter}
+                        ></lightning-combobox>
+                    </div>
+                </div>
+
+                <!-- 🔹 Airlines Data Table -->
+                <lightning-datatable
+                    key-field="name"
+                    data={filteredAirlines}
+                    columns={columns}
+                    sorted-by={sortedBy}
+                    sorted-direction={sortedDirection}
+                    onsort={handleSort}
+                    hide-checkbox-column
+                    class="slds-m-top_medium"
+                ></lightning-datatable>
+            </template>
+
+            <!-- 🔹 No Airlines Found -->
+            <template if:true={noAirlinesFound}>
+                <p class="slds-text-color_error slds-m-top_medium">
+                    No airlines found for this airport.
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
